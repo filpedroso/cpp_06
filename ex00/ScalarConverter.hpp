@@ -1,0 +1,32 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ScalarConverter.hpp                                :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: fpedroso <fpedroso@student.42sp.org.br>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/23 13:44:15 by fpedroso          #+#    #+#             */
+/*   Updated: 2026/11/23 13:44:15 by fpedroso         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef SCALARCONVERTER_HPP
+# define SCALARCONVERTER_HPP
+
+#include <string>
+
+class ScalarConverter
+{
+    private:
+        ScalarConverter();
+        ~ScalarConverter();
+        ScalarConverter( ScalarConverter& s);
+        void operator=( ScalarConverter s );
+    
+    public:
+        static void convert( std::string literal )
+};
+
+
+
+#endif
