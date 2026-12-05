@@ -6,7 +6,7 @@
 /*   By: fpedroso <fpedroso@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 17:54:24 by fpedroso          #+#    #+#             */
-/*   Updated: 2026/12/05 19:47:59 by fpedroso         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:56:09 by fpedroso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,10 +20,10 @@
 
 Base	*generate(void)
 {
-	int	rand = std::rand() % 3;
+	int	choice = std::rand() % 3;
 
-	if (rand == 0)	return new A();
-	if (rand == 1)	return new B();
+	if (choice == 0)	return new A();
+	if (choice == 1)	return new B();
 	else			return new C();
 }
 
