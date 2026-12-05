@@ -6,7 +6,7 @@
 /*   By: fpedroso <fpedroso@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 13:44:15 by fpedroso          #+#    #+#             */
-/*   Updated: 2026/11/23 13:44:15 by fpedroso         ###   ########.fr       */
+/*   Updated: 2026/12/04 17:21:54 by fpedroso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,11 +20,11 @@ class ScalarConverter
     private:
         ScalarConverter();
         ~ScalarConverter();
-        ScalarConverter( ScalarConverter& s);
-        void operator=( ScalarConverter s );
-    
+        ScalarConverter( const ScalarConverter& other );
+        ScalarConverter& operator=( const ScalarConverter& s );
+
     public:
-        static void convert( std::string literal )
+        static void convert( const std::string& literal );
 };
 
 
