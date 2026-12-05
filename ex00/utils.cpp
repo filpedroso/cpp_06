@@ -6,7 +6,7 @@
 /*   By: fpedroso <fpedroso@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:57:53 by fpedroso          #+#    #+#             */
-/*   Updated: 2026/12/04 20:00:29 by fpedroso         ###   ########.fr       */
+/*   Updated: 2026/12/05 16:14:59 by fpedroso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,6 @@ bool utils::parseInt( const std::string& s, int& out )
 	return true;
 }
 
-// strtof is C++11: parse as double, check float's range, then narrow explicitly.
 bool utils::parseFloat( const std::string& s, float& out )
 {
 	const double	max = static_cast<double>(std::numeric_limits<float>::max());
@@ -91,7 +90,6 @@ bool utils::parseFloat( const std::string& s, float& out )
 	return true;
 }
 
-// strtod stops at the trailing 'f' by itself. Overflow gives +-HUGE_VAL, i.e. beyond double's max.
 bool utils::parseDouble( const std::string& s, double& out )
 {
 	const double	max = std::numeric_limits<double>::max();
@@ -100,7 +98,6 @@ bool utils::parseDouble( const std::string& s, double& out )
 	return (out <= max) && (out >= -max);
 }
 
-/* -------------------------------HELPERS------------------------------------ */
 
 static bool isDigit( char c )
 {

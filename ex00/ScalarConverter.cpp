@@ -6,50 +6,17 @@
 /*   By: fpedroso <fpedroso@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:23:02 by fpedroso          #+#    #+#             */
-/*   Updated: 2026/12/04 22:30:05 by fpedroso         ###   ########.fr       */
+/*   Updated: 2026/12/05 15:33:52 by fpedroso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-
 #include "ScalarConverter.hpp"
 #include "utils.hpp"
-
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <sstream>
 
-
-enum Type	{ TYPE_CHAR, TYPE_INT, TYPE_FLOAT, TYPE_DOUBLE, TYPE_INVALID };
-enum Status	{ STATUS_OK, STATUS_IMPOSSIBLE, STATUS_NON_DISPLAYABLE };
-
-struct CharForm
-{
-	char	data;
-	Status	status;		// OK / IMPOSSIBLE / NON_DISPLAYABLE
-};
-
-struct IntForm
-{
-	int		data;
-	Status	status;		// OK / IMPOSSIBLE
-};
-
-struct FloatForm
-{
-	float	data;		// nan and inf live in the value itself
-	Status	status;		// OK / IMPOSSIBLE
-	int		precision;
-};
-
-struct DoubleForm
-{
-	double	data;		// char, int and float always fit: no status
-	int		precision;
-};
-
-static const char* const	MSG_IMPOSSIBLE = "impossible";
-static const char* const	MSG_NON_DISPLAYABLE = "Non displayable";
 
 static Type			detectType( const std::string& s );
 static bool			isCharLiteral( const std::string& s );
@@ -75,30 +42,24 @@ static std::string	formatFixed( double value, int precision );
 
 
 
-ScalarConverter::ScalarConverter()
-{
-}
+ScalarConverter::ScalarConverter() {}
 
-ScalarConverter::ScalarConverter( const ScalarConverter& )
-{
-}
+ScalarConverter::ScalarConverter( const ScalarConverter& ) {}
 
 ScalarConverter& ScalarConverter::operator=( const ScalarConverter& )
 {
 	return *this;
 }
 
-ScalarConverter::~ScalarConverter()
-{
-}
+ScalarConverter::~ScalarConverter() {}
 
 void ScalarConverter::convert( const std::string& literal )
 {
-	Type		type = detectType(literal);
-	CharForm	charForm = CharForm();
-	IntForm		intForm = IntForm();
-	FloatForm	floatForm = FloatForm();
-	DoubleForm	doubleForm = DoubleForm();
+	Type		type		= detectType(literal);
+	CharForm	charForm	= CharForm();
+	IntForm		intForm		= IntForm();
+	FloatForm	floatForm	= FloatForm();
+	DoubleForm	doubleForm	= DoubleForm();
 
 	if (type == TYPE_INVALID)
 	{
@@ -118,10 +79,6 @@ void ScalarConverter::convert( const std::string& literal )
 }
 
 
-/* -------------------------------DETECTION---------------------------------- */
-
-// Syntax AND range: a literal that does not fit its own type is TYPE_INVALID,
-// except an integer too big for int, which is still a valid double.
 static Type detectType( const std::string& s )
 {
 	bool	hasDot;
@@ -148,7 +105,6 @@ static Type detectType( const std::string& s )
 	return utils::parseDouble(s, d) ? TYPE_DOUBLE : TYPE_INVALID;
 }
 
-// 'c' as typed with quotes, or a lone non-digit character (the shell strips the quotes of 'c').
 static bool isCharLiteral( const std::string& s )
 {
 	if (s.size() == 3 && s[0] == '\'' && s[2] == '\'')
@@ -156,8 +112,6 @@ static bool isCharLiteral( const std::string& s )
 	return s.size() == 1 && !(s[0] >= '0' && s[0] <= '9') && utils::isPrintable(s[0]);
 }
 
-
-/* ------------------------STRING -> ACTUAL TYPE----------------------------- */
 
 static CharForm makeChar( const std::string& s )
 {
@@ -217,8 +171,6 @@ static DoubleForm makeDouble( const std::string& s )
 }
 
 
-/* ---------------------ACTUAL TYPE -> THE THREE OTHERS---------------------- */
-
 static void makeAllOthers( Type type, CharForm& c, IntForm& i, FloatForm& f, DoubleForm& d )
 {
 	switch (type)
@@ -240,7 +192,7 @@ static void makeAllOthers( Type type, CharForm& c, IntForm& i, FloatForm& f, Dou
 	}
 }
 
-// A char fits in every other type.
+
 static void fromChar( const CharForm& c, IntForm& i, FloatForm& f, DoubleForm& d )
 {
 	i.data = static_cast<int>(c.data);
@@ -268,12 +220,12 @@ static void fromInt( const IntForm& i, CharForm& c, FloatForm& f, DoubleForm& d 
 	d.precision = 1;
 }
 
-// Range checks come before each cast: casting an out-of-range float to char/int is undefined.
+
 static void fromFloat( const FloatForm& f, CharForm& c, IntForm& i, DoubleForm& d )
 {
 	const float	asciiLimit = static_cast<float>(utils::ASCII_MAX + 1);
-	const float	intMin = static_cast<float>(std::numeric_limits<int>::min());	// -2^31, exact
-	const float	intLimit = -intMin;		// 2^31, exact (INT_MAX itself is not a float)
+	const float	intMin = static_cast<float>(std::numeric_limits<int>::min());
+	const float	intLimit = -intMin;
 
 	if (isNan(f.data) || f.data <= -1.0f || f.data >= asciiLimit)
 		c.status = STATUS_IMPOSSIBLE;
@@ -314,7 +266,6 @@ static void fromDouble( const DoubleForm& d, CharForm& c, IntForm& i, FloatForm&
 		i.data = static_cast<int>(d.data);
 		i.status = STATUS_OK;
 	}
-	// nan and inf convert to float as they are; only a finite double beyond float's range cannot.
 	if (!isNan(d.data) && !isInf(d.data) && (d.data > floatMax || d.data < -floatMax))
 		f.status = STATUS_IMPOSSIBLE;
 	else
@@ -330,8 +281,6 @@ static Status displayStatus( char c )
 	return utils::isPrintable(c) ? STATUS_OK : STATUS_NON_DISPLAYABLE;
 }
 
-
-/* ---------------------------------DISPLAY---------------------------------- */
 
 static void printAll( const CharForm& c, const IntForm& i, const FloatForm& f, const DoubleForm& d )
 {
@@ -383,7 +332,7 @@ static void printImpossible( void )
 
 /* -------------------------------HELPERS------------------------------------ */
 
-// As many decimals as the literal has (at least one), so 4.25 prints 4.25 and 42.0f prints 42.0f.
+
 static int precisionOf( const std::string& s )
 {
 	bool	hasDot;
