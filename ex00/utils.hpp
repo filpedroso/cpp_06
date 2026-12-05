@@ -21,8 +21,13 @@ namespace utils
 
 	bool		isPrintable( int c );
 
-	// string -> value (+ number of decimals to print); false if not a valid literal
-	bool		parseLiteral( const std::string& s, double& value, int& precision );
+	// Strict decimal syntax: [+-] digits [. digits] [f, only after a dot]
+	bool		parseNumberSyntax( const std::string& s, bool& hasDot, bool& hasSuffix, int& decimals );
+
+	// s must have passed parseNumberSyntax. false when the value does not fit the type.
+	bool		parseInt( const std::string& s, int& out );
+	bool		parseFloat( const std::string& s, float& out );
+	bool		parseDouble( const std::string& s, double& out );
 }
 
 #endif
